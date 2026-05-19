@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexus Feed - 7x24 智能财经电报监测系统</title>
+  <!-- Modern premium fonts from Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  <!-- FontAwesome for Premium Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div class="glow-container">
+    <div class="glow-sphere glow-1"></div>
+    <div class="glow-sphere glow-2"></div>
+  </div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-icon"><i class="fa-solid fa-satellite-dish fa-spin-hover"></i></div>
+        <div class="logo-text">
+          <h1>NEXUS<span>FEED</span></h1>
+          <p>7x24 智能财经滚动电报系统</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Live status -->
+        <div class="status-badge connected" id="connection-status">
+          <span class="pulse-dot"></span>
+          <span class="status-text">实时连接就绪</span>
+        </div>
+        
+        <!-- Timer -->
+        <div class="time-display" id="current-time">00:00:00</div>
+
+        <!-- Sync Button -->
+        <button class="btn btn-primary" id="btn-sync-now">
+          <i class="fa-solid fa-arrows-rotate" id="sync-icon"></i>
+          <span>立即同步</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Metrics Cards -->
+    <section class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-icon cyan"><i class="fa-solid fa-newspaper"></i></div>
+        <div class="metric-details">
+          <span class="metric-title">系统收录快讯</span>
+          <h3 id="stat-total-articles">-</h3>
+        </div>
+      </div>
+      
+      <div class="metric-card">
+        <div class="metric-icon violet"><i class="fa-solid fa-server"></i></div>
+        <div class="metric-details">
+          <span class="metric-title">活动信息通道</span>
+          <h3 id="stat-active-sources">- <span class="sub-text">/ -</span></h3>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-icon amber"><i class="fa-solid fa-clock-rotate-left"></i></div>
+        <div class="metric-details">
+          <span class="metric-title">上一次同步时间</span>
+          <h3 id="stat-last-sync-time">-</h3>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-icon green"><i class="fa-solid fa-heartbeat"></i></div>
+        <div class="metric-details">
+          <span class="metric-title">同步引擎状态</span>
+          <h3 id="stat-engine-status">运行中</h3>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Workspace -->
+    <main class="workspace-layout">
+      <!-- Left side: Filters and News Feed -->
+      <section class="feed-section">
+        <div class="control-panel glass">
+          <!-- Filters & Search -->
+          <div class="filter-controls">
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="filter-search" placeholder="输入股票名称、代码或关键字过滤...">
+            </div>
+
+            <div class="select-wrapper">
+              <select id="filter-source">
+                <option value="">所有数据源 (All Sources)</option>
+                <!-- Filled dynamically -->
+              </select>
+            </div>
+
+            <div class="select-wrapper">
+              <select id="filter-category">
+                <option value="">所有分类 (All Categories)</option>
+                <option value="all">普通 (Normal)</option>
+                <option value="watch">看盘 (Market Watch)</option>
+                <option value="announcement">公告 (Announcements)</option>
+                <option value="explain">解读 (Interpretations)</option>
+                <option value="red">加红/重磅 (Urgent)</option>
+                <option value="rss">RSS 订阅流</option>
+              </select>
+            </div>
+
+            <button class="btn btn-filter" id="btn-toggle-urgent">
+              <i class="fa-solid fa-fire"></i>
+              <span>加红/重磅</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- News Feed List -->
+        <div class="news-feed-container" id="news-feed-list">
+          <!-- Dynamically filled with premium cards -->
+          <div class="loading-state">
+            <i class="fa-solid fa-circle-notch fa-spin"></i>
+            <p>正在获取实时快讯，请稍候...</p>
+          </div>
+        </div>
+
+        <!-- Load More -->
+        <div class="load-more-container">
+          <button class="btn btn-secondary" id="btn-load-more" style="display: none;">
+            <span>加载更多快讯</span>
+            <i class="fa-solid fa-chevron-down"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right side: Pluggable Sources management -->
+      <aside class="sidebar-section">
+        <!-- Sources Manager -->
+        <div class="sidebar-card glass">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-sliders"></i> 信息通道管理</h3>
+            <button class="btn btn-icon-small" id="btn-open-add-source" title="添加新订阅源">
+              <i class="fa-solid fa-plus"></i>
+            </button>
+          </div>
+
+          <div class="sources-list" id="sidebar-sources-list">
+            <!-- Dynamically populated sources list with toggle switches -->
+            <div class="loading-state-small">
+              <i class="fa-solid fa-circle-notch fa-spin"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add Source Dialog (Collapsed in sidebar by default) -->
+        <div class="sidebar-card glass collapsible collapsed" id="add-source-card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-circle-plus"></i> 接入新数据源</h3>
+            <button class="btn btn-icon-small" id="btn-close-add-source">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+          <div class="card-body">
+            <form id="form-add-source">
+              <div class="form-group">
+                <label for="src-name">渠道名称</label>
+                <input type="text" id="src-name" placeholder="例如：财联社港股、Jin10 RSS" required>
+              </div>
+
+              <div class="form-group">
+                <label for="src-type">渠道类型</label>
+                <select id="src-type" required>
+                  <option value="rss" selected>RSS 订阅源</option>
+                  <option value="api">Cailianpress Web API</option>
+                </select>
+              </div>
+
+              <!-- RSS Config -->
+              <div id="rss-config-fields">
+                <div class="form-group">
+                  <label for="src-rss-url">RSS 订阅地址</label>
+                  <input type="url" id="src-rss-url" placeholder="https://example.com/rss" required>
+                </div>
+              </div>
+
+              <!-- API Config -->
+              <div id="api-config-fields" style="display: none;">
+                <div class="form-group">
+                  <label>监测分类 (可多选)</label>
+                  <div class="checkbox-grid">
+                    <label class="checkbox-container">
+                      <input type="checkbox" name="api-cats" value="all" checked> 全部 (All)
+                    </label>
+                    <label class="checkbox-container">
+                      <input type="checkbox" name="api-cats" value="watch" checked> 看盘 (Watch)
+                    </label>
+                    <label class="checkbox-container">
+                      <input type="checkbox" name="api-cats" value="red" checked> 加红 (Red)
+                    </label>
+                    <label class="checkbox-container">
+                      <input type="checkbox" name="api-cats" value="announcement" checked> 公告 (Announce)
+                    </label>
+                    <label class="checkbox-container">
+                      <input type="checkbox" name="api-cats" value="explain" checked> 解读 (Explain)
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="src-interval">抓取间隔 (秒)</label>
+                <input type="number" id="src-interval" value="60" min="10" required>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>确认部署接入</span>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- App Meta Info -->
+        <div class="sidebar-card glass info-card">
+          <div class="info-logo">
+            <i class="fa-solid fa-microchip"></i>
+            <h4>Nexus Core v1.0.0</h4>
+          </div>
+          <p>本监测系统已对财联社 API 签名校验进行本地化实现（SHA1 + MD5），支持低延迟后台轮询与 SQLite 事务防重。您可以接入任意 RSS 源做数据联动。</p>
+          <div class="info-footer">
+            <span>Powered by Antigravity Core</span>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Notification Toast -->
+  <div class="toast-notification" id="toast-alert">
+    <div class="toast-header">
+      <i class="fa-solid fa-bell"></i>
+      <span class="toast-title">实时数据同步完成</span>
+      <button class="toast-close" id="btn-close-toast"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="toast-body" id="toast-message">
+      成功拉取 12 条新资讯并维护到本地数据库。
+    </div>
+  </div>
+
+  <!-- JS -->
+  <script src="app.js"></script>
+</body>
+</html>
